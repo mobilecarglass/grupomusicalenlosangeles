@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+SITEMAP: http://grupomusicalenlosangeles.com/sitemap.xml
