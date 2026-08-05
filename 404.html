@@ -1,4 +1,4 @@
-<html><head></head><body><h1>Not found</h1><h1>
+<html><head><meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/><link href="assets/responsive.css" rel="stylesheet"/></head><body><h1>Not found</h1><h1>
 </h1><script id="static-nav-helper">
 (function () {
   // Force normal full-page navigation for local/internal links.
@@ -15,5 +15,170 @@
       e.stopImmediatePropagation();
     }
   }, true);
+})();
+</script><script id="static-responsive-helper">window.__STATIC_DESIGN_WIDTH = 1024;
+
+(function () {
+  var MQ = window.matchMedia('(max-width: 1024px)');
+  var designWidth = window.__STATIC_DESIGN_WIDTH || 1024;
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  function ensureMobileNav() {
+    if ($('#static-mobile-nav')) return;
+
+    // Only main header menu links — not homepage CTAs (Schedule It!, Book Today!, etc.)
+    var seen = {};
+    var links = [];
+    var menuRoots = $all('nav.menu-element');
+    if (!menuRoots.length) {
+      menuRoots = $all('.header-section nav, .header-element nav, nav.menu-element');
+    }
+    var anchors = [];
+    menuRoots.forEach(function (root) {
+      $all('a[href]', root).forEach(function (a) { anchors.push(a); });
+    });
+    // Fallback: skin menu buttons only
+    if (!anchors.length) {
+      anchors = $all('a.internal-link.design-element-link-part[href], .skin-menu-button-element a[href]');
+    }
+
+    anchors.forEach(function (a) {
+      var href = (a.getAttribute('href') || '').trim();
+      var text = (a.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!href || !text) return;
+      if (/^(tel:|mailto:|javascript:)/i.test(href)) return;
+      if (text.length > 28) return;
+      // Skip CTA / phone labels that appear on the homepage body
+      if (/^(schedule|book|call us|call us!|call us at)/i.test(text)) return;
+      if (seen[href]) return;
+      seen[href] = true;
+      links.push({ href: href, text: text });
+    });
+
+    if (!links.length) {
+      links = [{ href: 'index.html', text: 'Home' }];
+    }
+
+    var wrap = document.createElement('div');
+    wrap.id = 'static-mobile-nav';
+    wrap.innerHTML =
+      '<button type="button" class="smn-toggle" aria-label="Open menu" aria-expanded="false">' +
+        '<span></span><span></span><span></span>' +
+      '</button>' +
+      '<div class="smn-backdrop" hidden></div>' +
+      '<aside class="smn-drawer" aria-hidden="true">' +
+        '<div class="smn-drawer-header">' +
+          '<strong class="smn-title">Menu</strong>' +
+          '<button type="button" class="smn-close" aria-label="Close menu">&times;</button>' +
+        '</div>' +
+        '<nav class="smn-links"></nav>' +
+      '</aside>';
+
+    var nav = wrap.querySelector('.smn-links');
+    links.forEach(function (item) {
+      var a = document.createElement('a');
+      a.href = item.href;
+      a.textContent = item.text;
+      nav.appendChild(a);
+    });
+
+    document.body.appendChild(wrap);
+
+    var toggle = wrap.querySelector('.smn-toggle');
+    var backdrop = wrap.querySelector('.smn-backdrop');
+    var drawer = wrap.querySelector('.smn-drawer');
+    var closeBtn = wrap.querySelector('.smn-close');
+
+    function setOpen(open) {
+      wrap.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+      backdrop.hidden = !open;
+      document.documentElement.classList.toggle('smn-no-scroll', open);
+    }
+
+    toggle.addEventListener('click', function () {
+      setOpen(!wrap.classList.contains('is-open'));
+    });
+    closeBtn.addEventListener('click', function () { setOpen(false); });
+    backdrop.addEventListener('click', function () { setOpen(false); });
+    nav.addEventListener('click', function (e) {
+      if (e.target && e.target.tagName === 'A') setOpen(false);
+    });
+  }
+
+  function ensureScaleWrap() {
+    if ($('#static-scale-wrap')) return $('#static-scale-wrap');
+    var wrap = document.createElement('div');
+    wrap.id = 'static-scale-wrap';
+    // Move all body children except our chrome into the scale wrapper
+    var nodes = Array.prototype.slice.call(document.body.childNodes);
+    nodes.forEach(function (node) {
+      if (node.nodeType === 1 && (node.id === 'static-mobile-nav' || node.id === 'static-scale-wrap')) {
+        return;
+      }
+      // keep our helper scripts outside the scaled tree is OK either way
+      wrap.appendChild(node);
+    });
+    document.body.insertBefore(wrap, document.body.firstChild);
+    return wrap;
+  }
+
+  function fitContent() {
+    var w = window.innerWidth || document.documentElement.clientWidth || designWidth;
+    var wrap = ensureScaleWrap();
+    var mobile = MQ.matches;
+    document.documentElement.classList.toggle('smn-mobile', mobile);
+
+    if (mobile) {
+      // Scale fixed desktop layout to fit the phone width (no horizontal cutoff)
+      var scale = Math.min(1, w / designWidth);
+      wrap.style.width = designWidth + 'px';
+      wrap.style.transformOrigin = 'top left';
+      wrap.style.transform = 'scale(' + scale + ')';
+      // Reserve vertical space so the page isn't clipped after CSS transform
+      var h = wrap.scrollHeight;
+      document.body.style.height = Math.ceil(h * scale) + 'px';
+      document.body.style.overflowX = 'hidden';
+      document.documentElement.style.overflowX = 'hidden';
+      // Reset any legacy zoom
+      document.documentElement.style.zoom = '';
+    } else {
+      wrap.style.width = '';
+      wrap.style.transform = '';
+      document.body.style.height = '';
+      document.body.style.overflowX = '';
+      document.documentElement.style.overflowX = '';
+      // Light scale for mid-size windows between 1025 and designWidth
+      var scale = 1;
+      if (w > 0 && w < designWidth) scale = w / designWidth;
+      if ('zoom' in document.documentElement.style) {
+        document.documentElement.style.zoom = String(scale);
+      }
+    }
+  }
+
+  function onReady(fn) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', fn);
+    } else {
+      fn();
+    }
+  }
+
+  onReady(function () {
+    ensureMobileNav();
+    fitContent();
+    // Recalculate after images load (height changes)
+    window.addEventListener('load', fitContent);
+  });
+  window.addEventListener('resize', fitContent);
+  window.addEventListener('orientationchange', function () {
+    setTimeout(fitContent, 150);
+  });
+  if (MQ.addEventListener) MQ.addEventListener('change', fitContent);
+  else if (MQ.addListener) MQ.addListener(fitContent);
 })();
 </script></body></html>
