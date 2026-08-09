@@ -75,7 +75,7 @@ p{margin:0 0 16px}
 .nav-backdrop{display:none}
 
 @media(max-width:980px){
-  .main-nav{position:fixed;top:0;right:0;bottom:0;width:min(86vw,360px);background:#fff;box-shadow:-20px 0 50px rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:92px 22px 28px;transform:translateX(110%);transition:transform .24s ease;overflow:auto;z-index:495}
+  .main-nav{position:fixed;top:0;right:0;height:100dvh;max-height:100dvh;width:min(86vw,360px);background:#fff;box-shadow:-20px 0 50px rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:92px 22px 40px;box-sizing:border-box;transform:translateX(110%);transition:transform .24s ease;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;z-index:495}
   body.nav-open .main-nav{transform:translateX(0)}
   .main-nav a{padding:14px 15px;border-bottom:1px solid var(--line);font-size:1rem}
   .nav-toggle{display:flex;z-index:501}
