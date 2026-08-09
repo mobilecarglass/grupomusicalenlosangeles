@@ -4,12 +4,20 @@
     var backdrop = document.querySelector('.nav-backdrop');
     if (!toggle) return;
 
-    function close() { document.body.classList.remove('nav-open'); }
-    function open() { document.body.classList.add('nav-open'); }
+    function close() {
+      document.body.classList.remove('nav-open');
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+    function open() {
+      document.body.classList.add('nav-open');
+      toggle.setAttribute('aria-expanded', 'true');
+    }
 
     toggle.addEventListener('click', function () {
-      document.body.classList.toggle('nav-open');
+      if (document.body.classList.contains('nav-open')) close();
+      else open();
     });
+
     if (backdrop) backdrop.addEventListener('click', close);
 
     document.querySelectorAll('.main-nav a').forEach(function (a) {
@@ -18,6 +26,10 @@
 
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') close();
+    });
+
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 980) close();
     });
   });
 })();
