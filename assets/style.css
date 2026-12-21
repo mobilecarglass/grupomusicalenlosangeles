@@ -227,3 +227,15 @@ p{margin:0 0 16px}
 /* Balance service card heights */
 .grid-3 .card-body{min-height:390px;display:flex;flex-direction:column}
 .grid-3 .card-body p{flex:1}
+
+/* SEO additions: footer headings, FAQ and internal link grids */
+.footer-grid .footer-heading{color:#fff;font-size:.8rem;text-transform:uppercase;letter-spacing:.12em;margin-bottom:15px;font-weight:700}
+.seo-copy{max-width:860px;margin:0 auto 26px}
+.seo-copy p{color:var(--ink);line-height:1.75;margin-bottom:16px}
+.faq-list{max-width:860px;margin:0 auto}
+.faq-item{background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);padding:18px 20px;margin:12px 0;box-shadow:var(--shadow-sm)}
+.faq-item h3{font-size:1.08rem;margin:0 0 8px;padding:0;border:0}
+.faq-item p{margin:0;color:var(--muted);line-height:1.65}
+.link-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;list-style:none;padding:0;margin:0;max-width:980px;margin-left:auto;margin-right:auto}
+.link-grid li a{display:block;padding:11px 14px;background:#fff;border:1px solid var(--line);border-radius:10px;text-decoration:none;font-weight:700;color:var(--ink)}
+.link-grid li a:hover{border-color:var(--red);color:var(--red)}
